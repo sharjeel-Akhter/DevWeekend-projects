@@ -29,7 +29,54 @@ const getAllPatients = async (req, res, next) => {
     }
 }
 
+const getPatient = async (req, res, next) => {
+    try {
+        const result = await patientServices.getPatient(req.params.id);
+
+        if(!result.patient){
+           return res.status(404).json({
+                success:false,
+                message:"Patient Does not Exist"
+            });
+        }
+        res.status(200).json({
+            success:true,
+            message:"Patient Retrieved SuccessFully",
+            data:result.patient
+        })
+    } catch (error) {
+        next(error)
+    }
+}
+
+const searchPatient = async (req, res, next) => {
+    try {
+        const name = req.query.name;
+        const page = req.query.page === undefined ? 1 : Number(req.query.page);
+        const limit = req.query.limit === undefined ? 10 : Number(req.query.limit);
+
+        const result = await patientServices.searchPatient(name, page, limit);
+
+        if(result.patient.length === 0){
+           return res.status(200).json({
+                success:true,
+                message:"No Patient Found",
+                data:[]
+            });
+        }
+        res.status(200).json({
+            success:true,
+            message:"Patient Retrieved SuccessFully",
+            data:result.patient,
+            pagination:result.pagination
+        })
+    } catch (error) {
+        next(error)
+    }
+}
 
 module.exports = {
-    getAllPatients
+    getAllPatients,
+    getPatient,
+    searchPatient
 }

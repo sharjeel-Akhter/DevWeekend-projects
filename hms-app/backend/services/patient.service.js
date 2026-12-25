@@ -36,4 +36,61 @@ const getAllPatient = async (page, limit) => {
     }
 }
 
-module.exports = { getAllPatient };
+const getPatient = async (id) => {
+    const patientQuery = `
+    select * from patient
+    where Patient_ID =  :id 
+    `;
+
+    const patient = await executeQuery(patientQuery, {id});
+    
+    return{
+        patient:patient.rows[0] || null
+    }
+}
+
+const searchPatient = async (name, page, limit) => {
+    const searchTerm = `%${name}%`;
+    const offset = ( page - 1 ) * limit;
+
+    const patientQuery = `
+    select * from patient
+    where Upper(patient_Name) Like Upper(:searchTerm)
+    order by patient_id
+    Offset :offset Rows
+    Fetch Next :limit Rows Only
+    `;
+
+    const countQuery = `
+    select count(*) as TOTAL_RECORDS
+    from patient
+    where Upper(patient_name) Like Upper(:searchTerm)
+    `;
+
+    const patient = await executeQuery(patientQuery, {
+        searchTerm,
+        offset,
+        limit
+    });
+
+    const count = await executeQuery(countQuery, {
+        searchTerm,
+    });
+
+    const totalRecords = count.rows[0].TOTAL_RECORDS
+    
+    return{
+        patient:patient.rows,
+        pagination:{
+            page,
+            limit,
+            totalRecords,
+            totalPages:Math.ceil(totalRecords / limit)
+        }
+    }
+}
+module.exports = { 
+    getAllPatient,
+    getPatient,
+    searchPatient
+ };
