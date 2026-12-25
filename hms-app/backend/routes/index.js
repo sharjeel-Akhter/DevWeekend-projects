@@ -1,9 +1,9 @@
-import { Router } from "express";
-import patientRoutes from './patient.routes';
+const { Router }  =  require('express')
+const patientRoutes = require('./patient.routes')
 
 const routes = Router();
 
 routes.use('/patient', patientRoutes);
 
 
-export default routes;
+module.exports =  routes;

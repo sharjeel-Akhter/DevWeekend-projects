@@ -1,12 +1,7 @@
-import { Router } from "express"; 
+const { Router }  =  require('express');
+const patientController = require('../controller/patient.controller');
+const router = Router();
 
-const route = Router();
+router.get('/', patientController.getAllPatients);
 
-route.get('/', (req, res) => {
-    res.status(200).json({
-        message:"Request Completed",
-        success: "true"
-    });
-})
-
-export default route;
+module.exports =  router;
