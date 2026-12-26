@@ -77,6 +77,7 @@ const searchPatient = async (req, res, next) => {
 
 const registerPatient = async (req, res, next) => {
     try {
+
         const result = await patientServices.addPatient(req.body);
 
         res.status(201).json({
@@ -85,6 +86,7 @@ const registerPatient = async (req, res, next) => {
             data:result.patient
         })
     } catch (error) {
+        console.error("Controller error:", error);
         next(error)
     }
 }
