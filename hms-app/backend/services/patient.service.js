@@ -1,3 +1,4 @@
+const { autoCommit } = require("oracledb");
 const { executeQuery } = require("../db/query");
 
 
@@ -89,8 +90,49 @@ const searchPatient = async (name, page, limit) => {
         }
     }
 }
+
+const addPatient = async (data) => {
+    const {Patient_ID, Patient_Name, Gender, DOB, Phone, Address, Blood_Group, Registration_Date, Status} = data;
+
+    const patientQuery = `
+    insert into patient
+    (
+    Patient_Id,
+    Patient_Name,
+    Gender,
+    DOB,
+    Phone,
+    Address,
+    Blood_Group,
+    Registration_Date,
+    Status
+    )
+    values(
+    :Patient_ID,
+    :patient_Name,
+    :Gender,
+    To_DATE(:DOB, 'YYYY-MM-DD'),
+    :Phone,
+    :Address,
+    :Blood_Group,
+    To_DATE(:Registration_Date, 'YYYY-MM-DD'),
+    :Status
+    )`;
+
+    await executeQuery(patientQuery,
+        {Patient_ID, Patient_Name, Gender, DOB, Phone, Address, Blood_Group, Registration_Date, Status},
+    {autoCommit:true}
+);
+
+    const patient = await executeQuery(`select * from patient where patient_id = :Patient_ID`, {Patient_ID} );
+
+    return{
+        patient:patient.rows[0]
+    }
+}
 module.exports = { 
     getAllPatient,
     getPatient,
-    searchPatient
+    searchPatient,
+    addPatient
  };

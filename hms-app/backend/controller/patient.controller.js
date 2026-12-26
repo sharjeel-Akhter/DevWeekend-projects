@@ -75,8 +75,22 @@ const searchPatient = async (req, res, next) => {
     }
 }
 
+const registerPatient = async (req, res, next) => {
+    try {
+        const result = await patientServices.addPatient(req.body);
+
+        res.status(201).json({
+            success:true,
+            message:"Patient added Successfully",
+            data:result.patient
+        })
+    } catch (error) {
+        next(error)
+    }
+}
 module.exports = {
     getAllPatients,
     getPatient,
-    searchPatient
+    searchPatient,
+    registerPatient
 }
