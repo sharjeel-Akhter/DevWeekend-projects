@@ -1,8 +1,8 @@
 
 const validator = (schema, source) => {
     return(req, res, next) => {
-        const { error } = schema.validate(req[source], {
-            abourEarly:false
+        const { error, value } = schema.validate(req[source], {
+            abortEarly:false
         });
 
         if(error){
@@ -11,6 +11,9 @@ const validator = (schema, source) => {
                 errors:error.details.map( detail => detail.message )
             })
         }
+
+        req.validated = req.validated || {};
+        req.validated[source] = value;
         next();
     };
 }

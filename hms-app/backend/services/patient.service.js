@@ -96,8 +96,8 @@ const searchPatient = async (name, page, limit) => {
 const addPatient = async (data) => {
 
     try {
-        const {Patient_Name, Gender, DOB, Phone, Address, Blood_Group, Status} = data;
-    
+        const { Patient_Name, Gender, DOB, Phone, Address, Blood_Group, Status } = data;
+
         const patientQuery = `
         insert into patient
         (
@@ -120,7 +120,7 @@ const addPatient = async (data) => {
         )
         RETURNING Patient_ID INTO :Patient_ID
         `;
-    
+
         const result = await executeQuery(patientQuery,
             {
                 Patient_Name, Gender, DOB, Phone, Address, Blood_Group, Status,
@@ -131,10 +131,10 @@ const addPatient = async (data) => {
             },
             { autoCommit: true }
         );
-    
+
         const Patient_ID = result.outBinds.Patient_ID[0];
         const patient = await executeQuery(`select * from patient where patient_id = :Patient_ID`, { Patient_ID });
-    
+
         return {
             patient: patient.rows[0]
         }
@@ -143,9 +143,44 @@ const addPatient = async (data) => {
         throw error;
     }
 }
+
+const updatePatient = async (id, data) => {
+
+    const updateQuery = `
+    UPDATE PATIENT
+    SET
+        Patient_Name = :Patient_Name,
+        Gender = :Gender,
+        DOB = :DOB,
+        Phone = :Phone,
+        Address = :Address,
+        Blood_Group = :Blood_Group,
+        Status = :Status
+    WHERE Patient_ID = :Patient_ID
+    `;
+
+    const result = await executeQuery(updateQuery, {...data, DOB: new Date(data.DOB), Patient_ID: id }, {autoCommit: true });
+    console.log(result) // Comment Remove Must later
+     if(result.rowsAffected === 0){
+        return{
+            patient:null
+        }
+    }
+
+
+    const updatedPatient = await executeQuery(
+    `SELECT * FROM PATIENT WHERE Patient_ID = :Patient_ID`,
+    { Patient_ID: id }
+    );
+    console.log(updatePatient) // Comment Remove must
+    return { patient: updatedPatient.rows[0] };
+
+
+}
 module.exports = {
     getAllPatient,
     getPatient,
     searchPatient,
-    addPatient
+    addPatient,
+    updatePatient
 };
